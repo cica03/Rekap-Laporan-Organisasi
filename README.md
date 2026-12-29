@@ -1,8 +1,16 @@
+
 # Rekap & Klasifikasi Laporan Kegiatan Organisasi / UKM
 
-Purwarupa logika inti (*core logic*) untuk proyek **Kelompok 4**. Sistem menerima laporan naratif bebas dari panitia atau divisi organisasi mahasiswa/UKM, lalu mengekstrak progres, kendala, dan kebutuhan tindak lanjut menjadi JSON terstruktur melalui API LLM.
+Purwarupa aplikasi berbasis kecerdasan buatan (AI) untuk proyek **Kelompok 4**. Sistem menerima laporan naratif bebas dari panitia atau divisi organisasi mahasiswa/UKM, kemudian mengekstrak progres, kendala, dan kebutuhan tindak lanjut menjadi JSON terstruktur melalui API LLM. Pada Sprint 2, sistem dikembangkan menggunakan Streamlit agar pengguna dapat mengakses fitur rekap dan klasifikasi laporan melalui antarmuka web.
 
-> **Catatan Ruang Lingkup Sprint 1:** Proyek ini berfokus pada modul otak sistem (`core.py`), pengelolaan kredensial yang aman, dan pengujian terstruktur di terminal. Antarmuka web/UI (seperti Streamlit) ditunda ke Sprint 2.
+
+> **Catatan Ruang Lingkup Sprint 2:**
+> Proyek ini merupakan pengembangan dari Sprint 1 dengan
+> mengintegrasikan modul logika inti (core.py) ke dalam
+> antarmuka web berbasis Streamlit (app.py).
+> Pengguna dapat memasukkan laporan kegiatan melalui
+> browser dan melihat hasil rekap dalam tampilan yang
+> mudah dipahami.
 
 ---
 
@@ -24,6 +32,7 @@ Sistem tidak mengarang kendala atau rincian anggaran yang tidak disebutkan. Peng
 - **Python 3.10+** (direkomendasikan)
 - **`requests`** — pengiriman permintaan HTTP POST nyata ke endpoint API LLM OpenAI-compatible
 - **`python-dotenv`** — pembacaan konfigurasi lokal dari file `.env`
+- **`Streamlit`** — pembuatan antarmuka aplikasi berbasis web.
 - **`unittest` & `json`** (pustaka standar Python) — pengujian unit non-API, parsing, dan validasi JSON
 
 ---
@@ -31,18 +40,24 @@ Sistem tidak mengarang kendala atau rincian anggaran yang tidak disebutkan. Peng
 ## Struktur Repository
 
 ```text
+
+
 RekapDanKlasifikasi/
-├── .env.example                       # Template variabel environment (tanpa API key asli)
-├── .gitignore                         # Daftar file/folder yang diabaikan Git (.env, .venv, dll.)
-├── KANBAN.md                          # Papan Kanban 10 kartu Sprint 1
-├── Lembar Tugas Proyek Sprint 1.pdf   # Lembar kerja resmi MK230 Sprint 1
-├── README.md                          # Dokumentasi proyek dan panduan menjalankan program
-├── SLIDE_PRESENTASI_SPRINT_1.md       # Materi presentasi Sprint 1
-├── core.py                            # Modul inti rekap laporan + antarmuka CLI
-├── mulai.py                           # Peluncur otomatis 1 perintah (.venv, deps, .env -> core.py)
-├── requirements.txt                   # Daftar dependensi minimum Python
-└── tests/
-    └── test_core.py                   # Pengujian unit lokal (non-API) untuk core.py
+│
+├── tests/
+│   └── test_core.py                   # Pengujian unit core.py
+│
+├── .env.example                       # Template konfigurasi API
+├── .gitignore                         # Daftar file yang diabaikan Git
+│
+├── core.py                            # Modul inti AI dari Sprint 1
+├── mulai.py                           # Peluncur program melalui terminal
+├── app.py                             # Antarmuka web Streamlit Sprint 2
+│
+├── KANBAN.md                          # Papan Kanban pekerjaan proyek
+├── README.md                          # Dokumentasi proyek
+└── requirements.txt                   # Daftar dependensi Python
+
 ```
 
 *(File `.env` dan folder `.venv/` dibuat secara lokal di komputer masing-masing dan tidak dimasukkan ke Git.)*
@@ -57,74 +72,43 @@ RekapDanKlasifikasi/
 
 ---
 
+
 ## Panduan Cepat Setelah `git clone` (Untuk Anggota Kelompok)
 
-Supaya aman, file `.env` (API key) dan `.venv/` **tidak** diunggah ke GitHub. Setelah melakukan `git clone`, gunakan peluncur otomatis **`mulai.py`** agar tidak perlu menyiapkan `.venv` dan `pip install` secara manual:
+Setelah mengunduh repository melalui GitHub, anggota kelompok perlu menyiapkan lingkungan Python, memasang dependensi, dan mengatur API Key secara lokal.
 
-Ganti placeholder URL dan nama folder berikut dengan informasi repository Kelompok 4:
+### Langkah Instalasi (Windows PowerShell)
 
-```bash
-git clone https://github.com/cica03/Rekap-Laporan-Organisasi.git
-cd Ekstraksi.AI
-python mulai.py
-```
-
-Saat dijalankan pertama kali, `mulai.py` otomatis membuat `.venv`, menginstal `requirements.txt`, dan menyalin `.env.example` menjadi `.env`. Anda tinggal mengisi `LLM_API_KEY` di file `.env` lokal lalu jalankan ulang `python mulai.py`.
-
-<details>
-<summary>Atau langkah manual satu per satu (PowerShell / Git Bash)</summary>
-
-### Windows PowerShell
 ```powershell
-git clone <URL_REPOSITORY_KELOMPOK_4>
-cd <FOLDER_REPOSITORY>
+git clone https://github.com/cica03/Rekap-Laporan-Organisasi.git
+
+cd Rekap-Laporan-Organisasi
+
 python -m venv .venv
+
 .\.venv\Scripts\Activate.ps1
-pip install -r requirements.txt
+
+python -m pip install -r requirements.txt
+
 Copy-Item .env.example .env
 ```
-*(Jika PowerShell memblokir aktivasi `.venv`, jalankan `Set-ExecutionPolicy -Scope CurrentUser RemoteSigned` sekali terlebih dahulu.)*
 
-### Git Bash
-```bash
-git clone <URL_REPOSITORY_KELOMPOK_4>
-cd <FOLDER_REPOSITORY>
-python -m venv .venv
-source .venv/Scripts/activate
-pip install -r requirements.txt
-cp .env.example .env
-```
+Selanjutnya, buka file `.env` dan isi `LLM_API_KEY` menggunakan API Key masing-masing anggota kelompok.
 
-</details>
-
-### Isi `.env` Lokal Sebelum Menjalankan Program
-Buka file `.env` yang baru dibuat, lalu isi `LLM_API_KEY` menggunakan provider API yang dipilih kelompok. Jangan membagikan key melalui GitHub atau tangkapan layar. Sesuaikan nilai berikut dengan konfigurasi provider:
-
-```env
-LLM_API_KEY=isi_api_key_anda
-LLM_BASE_URL=https://api.openai.com/v1
-LLM_MODEL=gpt-4o-mini
-LLM_TIMEOUT_SECONDS=30
-LLM_USE_JSON_MODE=false
-```
-
-Setelah `.env` disimpan, langsung jalankan:
-```bash
-python mulai.py
-```
-*(Atau dengan `.venv` aktif: `python -m unittest discover -s tests -v` dan `python core.py`.)*
-
----
-
-## Cara Clone Repository
-
-Ganti placeholder dengan URL dan nama folder repository tim:
+Setelah konfigurasi selesai, jalankan aplikasi web menggunakan:
 
 ```bash
-git clone <URL_REPOSITORY_KELOMPOK_4>
-cd <FOLDER_REPOSITORY>
+python -m streamlit run app.py
 ```
 
+Buka browser melalui alamat:
+
+```text
+http://localhost:8501
+```
+
+**Catatan:** Perintah `python mulai.py` tetap tersedia untuk menjalankan program CLI Sprint 1 melalui terminal. Untuk menggunakan antarmuka web Sprint 2, gunakan `python -m streamlit run app.py`.
+ 
 ---
 
 ## Cara Membuat dan Mengaktifkan Virtual Environment
@@ -197,6 +181,7 @@ Dengan virtual environment aktif dan `.env` terisi, jalankan:
 ```bash
 python core.py
 ```
+---
 
 ### Cara Memasukkan Laporan Multi-Baris di Terminal
 1. Ketik atau tempel (*paste*) laporan kegiatan organisasi/UKM di terminal.
@@ -205,6 +190,67 @@ python core.py
    - Ketik `END` pada baris baru lalu tekan **Enter**, **atau**
    - Tekan tombol EOF (`Ctrl+Z` lalu `Enter` di Windows, atau `Ctrl+D` di Linux/macOS).
 3. Program akan mengirim laporan ke API LLM dan menampilkan hasil JSON yang sudah divalidasi dengan `json.dumps(..., ensure_ascii=False, indent=2)`.
+
+---
+
+## Menjalankan Antarmuka Web Sprint 2 (Streamlit)
+
+Pada Sprint 2, proyek dikembangkan menggunakan Streamlit agar pengguna dapat mengakses sistem melalui browser tanpa harus menjalankan program melalui terminal secara langsung.
+
+### Langkah Menjalankan Aplikasi
+
+1. Buka folder proyek di Visual Studio Code.
+2. Buka Terminal.
+3. Aktifkan virtual environment.
+
+Windows PowerShell:
+
+```powershell
+.\.venv\Scripts\Activate.ps1
+```
+
+4. Pasang dependensi yang dibutuhkan:
+
+```bash
+python -m pip install -r requirements.txt
+```
+
+5. Pastikan file `.env` tersedia dan API Key sudah diisi secara lokal.
+
+6. Jalankan aplikasi:
+
+```bash
+python -m streamlit run app.py
+```
+
+7. Buka browser melalui alamat:
+
+```text
+http://localhost:8501
+```
+
+### Fitur Antarmuka Aplikasi
+
+- Input laporan kegiatan organisasi atau UKM.
+- Tombol contoh laporan.
+- Tombol Analisis Laporan.
+- Indikator loading selama AI memproses laporan.
+- Tampilan empat hasil rekap.
+- Peringatan apabila input laporan kosong.
+- Pengingat verifikasi oleh pengurus inti.
+- Tampilan data teknis JSON melalui expander.
+
+### Pembagian Fungsi File
+
+- `core.py`: Mengelola logika utama AI, pemanggilan API, dan validasi hasil JSON.
+- `app.py`: Mengelola tampilan aplikasi dan interaksi pengguna menggunakan Streamlit.
+- `mulai.py`: Menyiapkan virtual environment, dependensi, dan konfigurasi `.env`, kemudian menjalankan `core.py` melalui terminal.
+
+### Catatan
+
+File `.env` tidak boleh diunggah ke GitHub.
+
+Hasil analisis AI wajib ditinjau kembali oleh pengurus inti sebelum digunakan dalam rekap kegiatan.
 
 ---
 
@@ -270,4 +316,8 @@ Tinjau keluaran JSON dan catat hasil aktualnya sebelum digunakan dalam rekap.
 > **PERINGATAN:**
 > - **JANGAN PERNAH** mengunggah, melakukan `git add`, atau meng-commit file `.env` ke GitHub.
 > - **JANGAN PERNAH** menyalin API key asli ke `README.md`, `core.py`, commit message, chat, atau tangkapan layar (*screenshot*) pengumpulan tugas.
-> - Selalu jalankan `git status` sebelum `git commit` untuk memastikan hanya file aman yang 
+> - Selalu jalankan `git status` sebelum `git commit`
+  untuk memastikan hanya file yang aman dan diperlukan
+  yang akan diunggah ke repository GitHub.
+
+  ---

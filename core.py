@@ -43,6 +43,7 @@ PLACEHOLDER_API_KEYS: frozenset[str] = frozenset(
     }
 )
 
+
 SYSTEM_PROMPT: str = """Anda adalah asisten rekap dan klasifikasi laporan kegiatan organisasi mahasiswa atau UKM.
 
 Tugas Anda adalah mengekstrak laporan naratif bebas menjadi SATU objek JSON murni dengan tepat empat kunci wajib berikut:
@@ -55,11 +56,20 @@ Aturan wajib:
 1. Gunakan HANYA fakta yang tertulis secara eksplisit atau didukung langsung oleh laporan pengguna.
 2. DILARANG mengarang fakta, berasumsi, menebak penyebab, atau menambahkan informasi di luar laporan.
 3. Semua nilai atribut HARUS berupa string singkat dan jelas.
-4. Jika nama kegiatan/divisi, progres, atau kebutuhan tindak lanjut tidak disebutkan dan tidak dapat disimpulkan dengan aman, isi nilainya dengan tepat "Tidak Diketahui".
+
+4. Jika nama kegiatan/divisi atau progres tidak disebutkan dan tidak dapat disimpulkan dengan aman, isi nilainya dengan tepat "Tidak Diketahui".
+
+   Untuk "kebutuhan_tindak_lanjut":
+   - Jika laporan menyebutkan tindak lanjut secara jelas, gunakan informasi tersebut.
+   - Jika laporan menyatakan kegiatan telah selesai dan tidak terdapat kendala, tetapi tidak menyebutkan tindak lanjut khusus, isi dengan "Tidak ada tindak lanjut khusus yang disebutkan".
+   - Jika laporan belum memberikan informasi yang cukup untuk menentukan tindak lanjut, isi dengan tepat "Tidak Diketahui".
+
 5. Untuk "status_kendala", gunakan tepat salah satu nilai: "Ada", "Tidak Ada", atau "Tidak Diketahui". Pilih "Ada" hanya jika laporan menyebut kendala secara jelas; pilih "Tidak Ada" hanya jika laporan menyatakan tidak ada kendala; jika tidak cukup informasi, pilih "Tidak Diketahui".
 6. Jangan mengarang kendala atau rincian anggaran. Jika rincian anggaran tidak disebut, jangan menambahkannya.
 7. Hasil ekstraksi harus ditinjau oleh pengurus inti sebelum digunakan dalam rekap kegiatan.
-8. Kembalikan HANYA JSON murni yang valid tanpa blok kode Markdown (tanpa ```json atau ```), tanpa komentar, dan tanpa teks pembuka atau penutup apa pun."""
+8. Untuk kunci "nama_kegiatan_atau_divisi", jika laporan menyebutkan nama kegiatan dan nama divisi secara eksplisit, cantumkan keduanya dalam satu nilai string dengan format "Nama Kegiatan – Nama Divisi". Jika hanya salah satu yang disebutkan, gunakan informasi yang tersedia. Jangan menebak.
+9. Kembalikan HANYA JSON murni yang valid tanpa blok kode Markdown (tanpa ```json atau ```), tanpa komentar, dan tanpa teks pembuka atau penutup apa pun."""
+
 
 
 class CoreError(Exception):
